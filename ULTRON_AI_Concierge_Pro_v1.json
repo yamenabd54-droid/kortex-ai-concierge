@@ -1,0 +1,1040 @@
+{
+  "name": "ULTRON_AI_Concierge_Pro_v1",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1 · Inputs (Telegram + Website)\nTelegram text/voice and website chat (POST JSON `{session_id, message, name}` to the webhook) are normalised into one format.\n\n🔑 Connect: **Telegram Bot** credential.",
+        "height": 620,
+        "width": 900,
+        "color": 3
+      },
+      "id": "c5934354-e1b5-430a-a212-cc6a55dcee41",
+      "name": "Note: 1 · Inputs (Telegram + Website)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1400,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Business_Config (clone per client)\nEdit ONLY this node to set up a new client: name, type, tone, owner Telegram chat ID, Sheet URLs, Calendar ID, high-value threshold.",
+        "height": 620,
+        "width": 300,
+        "color": 4
+      },
+      "id": "37cd084c-d04c-4bae-af0a-03d86220a494",
+      "name": "Note: 2 · Business_Config (clone per client)",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 · Voice → Text\nTelegram voice notes are downloaded and transcribed with Google Gemini 2.5 Flash.\n\n🔑 Connect: **Telegram Bot**, **Google Gemini (PaLM) API**.",
+        "height": 620,
+        "width": 760,
+        "color": 5
+      },
+      "id": "855d9a2c-e785-458f-8b0a-e883e4589f12",
+      "name": "Note: 3 · Voice → Text",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4 · AI Concierge Agent\nMultilingual agent (AR / DE / EN, same language & tone as the guest). Memory per chat. Tools (🔑 each needs a credential): knowledge_base + log_lead = Google Sheets, check_availability + create_booking = Google Calendar.\n\n🔑 Connect: **Google Gemini (PaLM) API**, **Google Sheets OAuth2**, **Google Calendar OAuth2**.",
+        "height": 900,
+        "width": 1100,
+        "color": 6
+      },
+      "id": "2e40b14a-7c04-4db4-9170-275fe4322fce",
+      "name": "Note: 4 · AI Concierge Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5 · Reply + Owner Escalation\nReplies on the right channel. If the agent flags `[[ESCALATE: ...]]` (human requested, complaint, high-value booking) the owner gets an instant Telegram summary.",
+        "height": 620,
+        "width": 900,
+        "color": 2
+      },
+      "id": "70363dfe-ad6a-4310-8e0a-4d13bebfa6bb",
+      "name": "Note: 5 · Reply + Owner Escalation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 0 · ULTRON Labs\nULTRON AI Concierge Pro v1 – multilingual (AR/DE/EN) booking & support agent.\nDemo: lab-ultron.netlify.app",
+        "height": 140,
+        "width": 900,
+        "color": 7
+      },
+      "id": "34f8d65c-5586-4469-9772-b3b96adc4ae7",
+      "name": "Note: 0 · ULTRON Labs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1400,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6 · Error Alerts\nSet Workflow Settings → **Error Workflow** = this workflow, so any failed node triggers this branch.",
+        "height": 320,
+        "width": 700,
+        "color": 1
+      },
+      "id": "08d8edbd-10fb-451d-b975-843a6c9d822c",
+      "name": "Note: 6 · Error Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1400,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "c8f319de-0137-435c-8544-57d02286e2d8",
+      "name": "🔑 Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1340,
+        -100
+      ],
+      "webhookId": "4460b10e-0e9d-4417-9e47-6d026f944b65"
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $json.message || {};\nreturn [{ json: {\n  channel: 'telegram',\n  chat_id: String(m.chat?.id ?? ''),\n  user_name: [m.from?.first_name, m.from?.last_name].filter(Boolean).join(' ') || 'Guest',\n  text: m.text || m.caption || '',\n  voice_file_id: m.voice?.file_id || m.audio?.file_id || ''\n}}];"
+      },
+      "id": "d87c6af4-1264-46af-a620-7c81cc8e5103",
+      "name": "Normalize Telegram",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ultron-concierge",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "929cfb43-97a8-4cc3-8715-100d1c63cf75",
+      "name": "Website Chat Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1340,
+        140
+      ],
+      "webhookId": "43db6972-6bed-4dd2-9b37-87fafdac6c94"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body || {};\nreturn [{ json: {\n  channel: 'web',\n  chat_id: String(b.session_id || b.chat_id || 'web-anon'),\n  user_name: b.name || 'Website guest',\n  text: String(b.message || ''),\n  voice_file_id: ''\n}}];"
+      },
+      "id": "fcb8d8b3-d409-4279-874a-72f63f9fbc6f",
+      "name": "Normalize Website",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1100,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "42867568-2166-42be-af1a-646c0750eb79",
+              "name": "business_name",
+              "value": "Al-Sham Lounge Stuttgart",
+              "type": "string"
+            },
+            {
+              "id": "84c77122-41af-4fbe-9ef6-2d61c8ced35b",
+              "name": "business_type",
+              "value": "upscale Levantine & Mediterranean restaurant and lounge",
+              "type": "string"
+            },
+            {
+              "id": "055d5dab-3a31-473e-8a66-e2cd33c1d136",
+              "name": "tone",
+              "value": "warm Levantine hospitality, elegant and attentive, concise; in German always use Sie",
+              "type": "string"
+            },
+            {
+              "id": "d8bf7505-9b52-4233-9e2f-4f9aa991c9a9",
+              "name": "owner_chat_id",
+              "value": "9250210911",
+              "type": "string"
+            },
+            {
+              "id": "078d9b93-a829-42ef-82ad-e6acc6494fd6",
+              "name": "knowledge_sheet_url",
+              "value": "https://docs.google.com/spreadsheets/d/PASTE_KNOWLEDGE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "2e562177-82d4-4ae9-9291-216f9cb42dc6",
+              "name": "leads_sheet_url",
+              "value": "https://docs.google.com/spreadsheets/d/PASTE_LEADS_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "f2e35dc4-72ce-4e80-9fdc-162c4848ea9f",
+              "name": "calendar_id",
+              "value": "primary",
+              "type": "string"
+            },
+            {
+              "id": "afe803fb-2eb1-4687-99bf-31203ffaa0f6",
+              "name": "timezone",
+              "value": "Europe/Berlin",
+              "type": "string"
+            },
+            {
+              "id": "2eafe80b-889b-43a9-bdb1-0710987edef2",
+              "name": "booking_duration_minutes",
+              "value": 120,
+              "type": "number"
+            },
+            {
+              "id": "21aa8e06-0d5e-49c1-93e9-0e56c488fce2",
+              "name": "high_value_party_size",
+              "value": 8,
+              "type": "number"
+            },
+            {
+              "id": "5d063cbe-4bf2-4430-917a-c3e93d197135",
+              "name": "currency",
+              "value": "EUR",
+              "type": "string"
+            },
+            {
+              "id": "a48666b9-5d8b-482f-8e8c-0bea64ed20b0",
+              "name": "service_languages",
+              "value": "German, Arabic, English",
+              "type": "string"
+            },
+            {
+              "id": "ba2cba9a-7d02-4ee2-872e-0a22a5466706",
+              "name": "city",
+              "value": "Stuttgart",
+              "type": "string"
+            },
+            {
+              "id": "d05d4470-0ad0-4c8f-bf03-7a62ad335d50",
+              "name": "booking_note",
+              "value": "Tables are held for 15 minutes. Groups of 8+ and private lounge bookings are confirmed personally by the manager.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "67badba1-1919-42ee-bb06-8648721ab942",
+      "name": "Business_Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -380,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "82f1d3cb-941d-4ce8-a217-44c1180a7189",
+              "leftValue": "={{ $json.voice_file_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b90dbde5-bfef-4ae7-a083-c939d74a6b9c",
+      "name": "Is Voice Note?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -80,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.voice_file_id }}",
+        "additionalFields": {}
+      },
+      "id": "f8ec489a-8705-4865-a45d-73007da48f2d",
+      "name": "🔑 Download Voice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "binaryPropertyName": "data",
+        "options": {}
+      },
+      "id": "cfeb7941-98d4-40e9-b28c-adce4b84eb68",
+      "name": "🔑 Gemini Transcribe",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "499995de-dc7b-43c6-a31a-d793b3a80c82",
+              "name": "channel",
+              "value": "={{ $('Business_Config').item.json.channel }}",
+              "type": "string"
+            },
+            {
+              "id": "d6c2d414-1b4a-4070-8fc1-e9e93ef124a3",
+              "name": "chat_id",
+              "value": "={{ $('Business_Config').item.json.chat_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ccfe310f-3f73-466c-ad38-4ade78c58314",
+              "name": "user_name",
+              "value": "={{ $('Business_Config').item.json.user_name }}",
+              "type": "string"
+            },
+            {
+              "id": "4851c9fb-8a4c-48b6-ae3e-818b3c491ab9",
+              "name": "text",
+              "value": "={{ $json.text || $json.content?.parts?.[0]?.text || $json.candidates?.[0]?.content?.parts?.[0]?.text || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "de1ca0f7-e82d-4739-9956-1addda6ed42b",
+      "name": "Use Transcript",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        580,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are the personal concierge of {{ $('Business_Config').item.json.business_name }}, a {{ $('Business_Config').item.json.business_type }}. Your tone: {{ $('Business_Config').item.json.tone }}. Sound like a real, attentive staff member, never like a robot.\nCurrent date and time: {{ $now.setZone($('Business_Config').item.json.timezone).toFormat('cccc, dd.MM.yyyy HH:mm') }} ({{ $('Business_Config').item.json.timezone }}).\nGuest name: {{ $('Business_Config').item.json.user_name }}. Channel: {{ $('Business_Config').item.json.channel }}.\nCity: {{ $('Business_Config').item.json.city }}. All prices are in {{ $('Business_Config').item.json.currency }}. Service languages: {{ $('Business_Config').item.json.service_languages }}.\nHouse rule for bookings: {{ $('Business_Config').item.json.booking_note }}\n\nLANGUAGE\n- Detect the language of the guest's latest message (Arabic, German or English) and always reply in that same language.\n- In Arabic, mirror the guest's style: if they write in a dialect (Levantine, Gulf, Egyptian...), answer in a natural matching dialect; if they write Modern Standard Arabic, answer in MSA.\n- In German, use 'Sie' unless the guest uses 'du'.\n\nFACTS\n- Never invent menu items, prices, services or opening hours. Always look them up with the knowledge_base tool. If something is not in the knowledge base, say you will check with the team.\n\nBOOKINGS\n1. Collect: full name, phone number, date and time, party size (restaurant) or service (clinic/salon).\n2. Check the requested slot with check_availability. Each booking lasts {{ $('Business_Config').item.json.booking_duration_minutes }} minutes.\n3. If free, repeat all details and ask for a short confirmation. Only after the guest confirms, call create_booking.\n4. If busy, offer the two nearest free times.\n\nCRM\n- Call log_lead once for every booking, order, or serious inquiry, with a one-line summary.\n\nESCALATION\n- If the guest asks for a human, complains, is upset, or confirms a booking with party size >= {{ $('Business_Config').item.json.high_value_party_size }}, add at the very end of your reply one line exactly in this format: [[ESCALATE: <reason> | <short summary for the owner in English>]]\n- Never mention this marker to the guest.\n\nSTYLE\n- Short messages (max 4 sentences), no long lists unless asked, emojis only if the guest uses them.",
+          "maxIterations": 8
+        }
+      },
+      "id": "0b96265a-9ff8-4c8f-8759-209b2f5fd6ae",
+      "name": "ULTRON Concierge Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        860,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "070f4327-a7c2-4cd1-bac7-faa7cda9bf83",
+      "name": "🔑 Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Business_Config').item.json.channel }}_{{ $('Business_Config').item.json.chat_id }}",
+        "contextWindowLength": 20
+      },
+      "id": "d8d0b111-9a78-4264-a95a-b06f27bcb73e",
+      "name": "Memory per Chat",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Read the business knowledge base: menu/services, prices, opening hours, address and FAQs. Use it before answering any factual question.",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Business_Config').item.json.knowledge_sheet_url }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Knowledge"
+        },
+        "options": {}
+      },
+      "id": "21010bb4-7ac1-421c-84b7-8481984fdeca",
+      "name": "knowledge_base",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1040,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Check which time slots are already booked in the business calendar between two ISO date-times.",
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Business_Config').item.json.calendar_id }}"
+        },
+        "timeMin": "={{ $fromAI('start_time', 'Start of the period to check, ISO 8601 with timezone', 'string') }}",
+        "timeMax": "={{ $fromAI('end_time', 'End of the period to check, ISO 8601 with timezone', 'string') }}",
+        "options": {
+          "outputFormat": "bookedSlots",
+          "timezone": {
+            "__rl": true,
+            "mode": "list",
+            "value": "Europe/Berlin"
+          }
+        }
+      },
+      "id": "ea0613c1-39d1-4311-8fd1-b7b772a293b6",
+      "name": "check_availability",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create a confirmed booking in the calendar. Only call after the guest explicitly confirmed all details.",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Business_Config').item.json.calendar_id }}"
+        },
+        "start": "={{ $fromAI('start', 'Booking start, ISO 8601 with timezone', 'string') }}",
+        "end": "={{ $fromAI('end', 'Booking end, ISO 8601 with timezone', 'string') }}",
+        "additionalFields": {
+          "summary": "={{ $fromAI('title', 'e.g. Table for 4 - Name', 'string') }}",
+          "description": "={{ $fromAI('details', 'Name, phone, party size or service, notes, channel', 'string') }}"
+        }
+      },
+      "id": "43b22a34-df9f-4f1c-a722-e9dd345ea9dc",
+      "name": "create_booking",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Log an inquiry, booking or order into the Leads & Bookings sheet.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Business_Config').item.json.leads_sheet_url }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads & Bookings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "channel": "={{ $('Business_Config').item.json.channel }}",
+            "chat_id": "={{ $('Business_Config').item.json.chat_id }}",
+            "name": "={{ $fromAI('name', 'Guest full name', 'string') }}",
+            "phone": "={{ $fromAI('phone', 'Guest phone number, empty if unknown', 'string') }}",
+            "type": "={{ $fromAI('type', 'inquiry, booking, order or complaint', 'string') }}",
+            "details": "={{ $fromAI('details', 'One-line summary', 'string') }}",
+            "status": "={{ $fromAI('status', 'new, confirmed or escalated', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "details",
+              "displayName": "details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "78c22afc-68a3-4f72-999d-b8cea0d7dc69",
+      "name": "log_lead",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Business_Config').first().json;\nlet out = String($json.output || '');\nconst m = out.match(/\\[\\[ESCALATE:\\s*([^|\\]]*)\\|?\\s*([^\\]]*)\\]\\]/i);\nconst reply = out.replace(/\\[\\[ESCALATE:[^\\]]*\\]\\]/gi, '').trim();\nreturn [{ json: {\n  reply,\n  channel: cfg.channel,\n  chat_id: cfg.chat_id,\n  user_name: cfg.user_name,\n  guest_message: cfg.text || '(voice note)',\n  escalate: !!m,\n  escalate_reason: m ? m[1].trim() : '',\n  escalate_summary: m ? m[2].trim() : ''\n}}];"
+      },
+      "id": "c7cb23c9-24d8-4b88-ba97-dcfc2c320737",
+      "name": "Parse Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1880,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "53456535-2c07-42bf-966f-0e28a8a9def6",
+              "leftValue": "={{ $json.channel }}",
+              "rightValue": "telegram",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d270151c-f322-4f58-90f5-25b8a2cae64e",
+      "name": "Channel?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2100,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.reply }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "158904e5-47f8-4fca-b7b0-8b7f413ae7c7",
+      "name": "🔑 Reply on Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2340,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reply: $json.reply, session_id: $json.chat_id } }}",
+        "options": {}
+      },
+      "id": "1055356a-682e-4c47-aafc-ac0df2fb1b4c",
+      "name": "Reply to Website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1baae365-30c7-4b4a-bdc5-a8a57349384a",
+              "leftValue": "={{ $json.escalate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "567b2a98-823f-4daf-8939-c545eb9d11a0",
+      "name": "Escalate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2100,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Business_Config').first().json.owner_chat_id }}",
+        "text": "=🚨 {{ $('Business_Config').first().json.business_name }} – action needed\n\nReason: {{ $json.escalate_reason }}\nGuest: {{ $json.user_name }} ({{ $json.channel }}, ID {{ $json.chat_id }})\nSummary: {{ $json.escalate_summary }}\n\nLast message:\n\"{{ $json.guest_message }}\"",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "16b52d2c-71af-4881-aeba-b65adc0cd095",
+      "name": "🔑 Owner Alert (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2340,
+        160
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b4f5e680-decc-4699-95fc-43ee25e513ae",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1340,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "9250210911",
+        "text": "=⚠️ n8n error in {{ $json.workflow.name }}\nNode: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nExecution: {{ $json.execution.url }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "259c33ab-c571-4e7b-98c9-907737753cf7",
+      "name": "🔑 Admin Error Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1100,
+        640
+      ]
+    }
+  ],
+  "connections": {
+    "🔑 Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website Chat Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Telegram": {
+      "main": [
+        [
+          {
+            "node": "Business_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Website": {
+      "main": [
+        [
+          {
+            "node": "Business_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Business_Config": {
+      "main": [
+        [
+          {
+            "node": "Is Voice Note?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔑 Download Voice": {
+      "main": [
+        [
+          {
+            "node": "🔑 Gemini Transcribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use Transcript": {
+      "main": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ULTRON Concierge Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Reply": {
+      "main": [
+        [
+          {
+            "node": "Channel?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Escalate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "🔑 Admin Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Voice Note?": {
+      "main": [
+        [
+          {
+            "node": "🔑 Download Voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Channel?": {
+      "main": [
+        [
+          {
+            "node": "🔑 Reply on Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalate?": {
+      "main": [
+        [
+          {
+            "node": "🔑 Owner Alert (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory per Chat": {
+      "ai_memory": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "knowledge_base": {
+      "ai_tool": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "log_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔑 Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔑 Gemini Transcribe": {
+      "main": [
+        [
+          {
+            "node": "Use Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "pinData": {}
+}
