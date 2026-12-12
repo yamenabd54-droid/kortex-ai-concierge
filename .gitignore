@@ -10,6 +10,12 @@ client_secret*.json
 service_account*.json
 passwords.txt
 
+# n8n local state & generator scratch
+out/
+*.sqlite
+*.sqlite-*
+.n8n/
+
 # Browser profiles & auth caches
 *browser-profile*/
 edge-profile/

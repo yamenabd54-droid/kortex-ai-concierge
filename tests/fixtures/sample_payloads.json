@@ -1,0 +1,252 @@
+{
+  "telegram": {
+    "arabic_levantine": {
+      "message": {
+        "chat": { "id": 100100100 },
+        "from": { "first_name": "Omar", "last_name": "Al-Khatib" },
+        "text": "  مرحبا، بدي احجز طاولة لـ 4 أشخاص بكرا الساعة 8 المسا  "
+      }
+    },
+    "english": {
+      "message": {
+        "chat": { "id": 100100101 },
+        "from": { "first_name": "Sarah" },
+        "text": "Hi, do you have vegetarian mezze options on Friday evening?"
+      }
+    },
+    "voice_note": {
+      "message": {
+        "chat": { "id": 100200300 },
+        "from": { "first_name": "Lina" },
+        "voice": { "file_id": "AwACAgIAAxkBAAIBVoiceFileId001" }
+      }
+    },
+    "audio_note": {
+      "message": {
+        "chat": { "id": 100200301 },
+        "from": { "first_name": "Tariq" },
+        "audio": { "file_id": "CQACAgIAAxkBAAICAudioFileId002" }
+      }
+    },
+    "empty_sticker": {
+      "message": {
+        "chat": { "id": 100200302 },
+        "from": { "first_name": "Sami" },
+        "sticker": { "file_id": "CAACAgIAAxkBAAIDSticker003" }
+      }
+    },
+    "malformed_empty": {},
+    "malformed_null_message": {
+      "message": null
+    },
+    "malformed_object_text": {
+      "message": {
+        "chat": { "id": 123 },
+        "from": { "first_name": ["ArrayName"] },
+        "text": { "nested": "hi" }
+      }
+    },
+    "malformed_array_message": {
+      "message": ["unexpected", "array"]
+    }
+  },
+  "website": {
+    "german_sie": {
+      "body": {
+        "session_id": "web-sess-de-01",
+        "name": "Dr. Müller",
+        "message": "  Guten Tag, wir möchten am Samstag um 19 Uhr einen Tisch für 6 Personen reservieren.  "
+      }
+    },
+    "english": {
+      "body": {
+        "session_id": "web-sess-en-02",
+        "name": "Alex",
+        "message": "What are your opening hours on Sunday?"
+      }
+    },
+    "empty_whitespace": {
+      "body": {
+        "session_id": "web-sess-empty",
+        "name": "Visitor",
+        "message": "   \n\t  "
+      }
+    },
+    "anonymous_call_1": {
+      "body": {
+        "message": "Hallo, haben Sie heute Abend noch Plätze frei?"
+      }
+    },
+    "anonymous_call_2": {
+      "body": {
+        "message": "Gibt es vegane Vorspeisen?"
+      }
+    },
+    "malformed_empty": {},
+    "malformed_null_body": {
+      "body": null
+    },
+    "malformed_object_message": {
+      "body": {
+        "message": { "text": "hi" }
+      }
+    },
+    "malformed_object_session_id": {
+      "body": {
+        "session_id": { "id": 1 },
+        "message": "hi"
+      }
+    },
+    "malformed_array_body": {
+      "body": ["unexpected", "array"]
+    },
+    "malformed_array_message_and_session": {
+      "body": {
+        "session_id": ["bad", "session"],
+        "name": { "first": "Test" },
+        "message": ["hi", "there"]
+      }
+    }
+  },
+  "empty_input_fallback": {
+    "telegram_config": {
+      "channel": "telegram",
+      "chat_id": "100200302",
+      "user_name": "Sami",
+      "text": ""
+    },
+    "website_config": {
+      "channel": "web",
+      "chat_id": "web-sess-empty",
+      "user_name": "Visitor",
+      "text": ""
+    }
+  },
+  "parse_reply": {
+    "arabic_normal": {
+      "config": {
+        "channel": "telegram",
+        "chat_id": "100100100",
+        "user_name": "Omar Al-Khatib",
+        "text": "مرحبا، بدي احجز طاولة لـ 4 أشخاص بكرا الساعة 8 المسا"
+      },
+      "transcript": null,
+      "agent_output": {
+        "output": "أهلاً وسهلاً فيك عمر! يسعدنا نستقبلك بكرا الساعة 8 المسا. ممكن رقم هاتفك لتأكيد الحجز؟"
+      },
+      "expected_escalate": false
+    },
+    "german_normal": {
+      "config": {
+        "channel": "web",
+        "chat_id": "web-sess-de-01",
+        "user_name": "Dr. Müller",
+        "text": "Guten Tag, wir möchten am Samstag um 19 Uhr einen Tisch für 6 Personen reservieren."
+      },
+      "transcript": null,
+      "agent_output": {
+        "output": "Guten Tag Dr. Müller! Am Samstag um 19:00 Uhr haben wir gerne einen Tisch für 6 Personen für Sie frei. Darf ich die Reservierung auf Ihren Namen bestätigen?"
+      },
+      "expected_escalate": false
+    },
+    "english_normal": {
+      "config": {
+        "channel": "telegram",
+        "chat_id": "100100101",
+        "user_name": "Sarah",
+        "text": "Hi, do you have vegetarian mezze options on Friday evening?"
+      },
+      "transcript": null,
+      "agent_output": {
+        "output": "Hello Sarah! Yes, we offer a full selection of vegetarian mezze every evening, including hummus, baba ghanoush, and tabbouleh."
+      },
+      "expected_escalate": false
+    },
+    "voice_note_with_transcript": {
+      "config": {
+        "channel": "telegram",
+        "chat_id": "100200300",
+        "user_name": "Lina",
+        "text": ""
+      },
+      "transcript": "مرحبا، بدي احجز طاولة لـ 10 أشخاص يوم الجمعة",
+      "agent_output": {
+        "output": "أهلاً بكِ لينا! بعتّ طلبك للإدارة لتأكيد حجز الـ 10 أشخاص يوم الجمعة.\n[[ESCALATE: high_value_party | Party of 10 requested for Friday evening]]"
+      },
+      "expected_escalate": true,
+      "expected_reason": "high_value_party",
+      "expected_summary": "Party of 10 requested for Friday evening",
+      "expected_guest_message": "مرحبا، بدي احجز طاولة لـ 10 أشخاص يوم الجمعة"
+    },
+    "voice_note_without_transcript": {
+      "config": {
+        "channel": "telegram",
+        "chat_id": "100200300",
+        "user_name": "Lina",
+        "text": ""
+      },
+      "transcript": null,
+      "agent_output": {
+        "output": "I did not catch that clearly, let me connect you with our team. [[ESCALATE: unclear_audio | Empty transcript from voice note]]"
+      },
+      "expected_escalate": true,
+      "expected_reason": "unclear_audio",
+      "expected_summary": "Empty transcript from voice note",
+      "expected_guest_message": "(voice note)"
+    },
+    "escalate_only_empty_after_strip": {
+      "config": {
+        "channel": "web",
+        "chat_id": "web-sess-esc-01",
+        "user_name": "Guest",
+        "text": "I want to speak with the manager now!"
+      },
+      "transcript": null,
+      "agent_output": {
+        "output": "[[ESCALATE: human_requested | Guest asked to speak with a manager immediately]]"
+      },
+      "expected_escalate": true,
+      "expected_reason": "human_requested",
+      "expected_summary": "Guest asked to speak with a manager immediately"
+    },
+    "empty_agent_output": {
+      "config": {
+        "channel": "telegram",
+        "chat_id": "100100105",
+        "user_name": "Sam",
+        "text": "Hello?"
+      },
+      "transcript": null,
+      "agent_output": {
+        "output": ""
+      },
+      "expected_escalate": false
+    },
+    "non_string_object_output": {
+      "config": {
+        "channel": "web",
+        "chat_id": "web-sess-obj",
+        "user_name": "Website guest",
+        "text": "Hi"
+      },
+      "transcript": null,
+      "agent_output": {
+        "output": { "foo": "bar" }
+      },
+      "expected_escalate": false
+    },
+    "non_string_array_output": {
+      "config": {
+        "channel": "telegram",
+        "chat_id": "100100106",
+        "user_name": "Guest",
+        "text": { "nested": "bad" }
+      },
+      "transcript": null,
+      "agent_output": {
+        "output": ["line1", "line2"]
+      },
+      "expected_escalate": false
+    }
+  }
+}

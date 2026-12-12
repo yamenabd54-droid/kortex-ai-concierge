@@ -1,0 +1,405 @@
+{
+  "name": "ULTRON_AI_Concierge_Local_Ollama_v1",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 0 · ULTRON Labs — Local Ollama Demo\nOffline-capable companion workflow for local webhook testing with Ollama (`http://127.0.0.1:11434`).\n\n🔑 Before activating/executing: create one **Ollama** (`ollamaApi`) credential in n8n UI pointing to `http://127.0.0.1:11434` and select it on **🔑 Ollama Chat Model**.",
+        "height": 220,
+        "width": 780,
+        "color": 7
+      },
+      "id": "a1111111-1111-4111-8111-111111111101",
+      "name": "Note: 0 · Local Ollama Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -900,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Website Input + Empty Guard\nPOST JSON `{session_id, message, name}` to `/webhook/ultron-concierge-local`. Empty messages short-circuit via **Empty Input Fallback** so the webhook never hangs.",
+        "height": 420,
+        "width": 860,
+        "color": 3
+      },
+      "id": "a1111111-1111-4111-8111-111111111102",
+      "name": "Note: 1 · Input & Guard",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -900,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Local Agent (Ollama qwen2.5:7b)\nUses `@n8n/n8n-nodes-langchain.lmChatOllama` + window memory per session. No external Google/Telegram credentials required.",
+        "height": 540,
+        "width": 760,
+        "color": 6
+      },
+      "id": "a1111111-1111-4111-8111-111111111103",
+      "name": "Note: 2 · Local Ollama Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ultron-concierge-local",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111104",
+      "name": "Website Chat Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -840,
+        140
+      ],
+      "webhookId": "b2222222-2222-4222-8222-222222222201"
+    },
+    {
+      "parameters": {
+        "jsCode": "const asStr = (v) => (typeof v === 'string' ? v.trim() : '');\nconst asId = (v) => (typeof v === 'string' ? v.trim() : (typeof v === 'number' && Number.isFinite(v) ? String(v) : ''));\nconst b = ($json.body && typeof $json.body === 'object' && !Array.isArray($json.body)) ? $json.body : {};\nconst execId = (typeof $execution !== 'undefined' && $execution?.id) ? asId($execution.id) : '';\nconst fallbackSession = 'web-' + (execId || (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)));\nconst rawSession = asId(b.session_id) || asId(b.chat_id);\nreturn [{ json: {\n  channel: 'web',\n  chat_id: rawSession || fallbackSession,\n  user_name: asStr(b.name) || 'Website guest',\n  text: asStr(b.message),\n  voice_file_id: ''\n}}];"
+      },
+      "id": "a1111111-1111-4111-8111-111111111105",
+      "name": "Normalize Website",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -600,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1111111-1111-4111-8111-111111111201",
+              "name": "business_name",
+              "value": "Al-Sham Lounge Stuttgart",
+              "type": "string"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111202",
+              "name": "business_type",
+              "value": "upscale Levantine & Mediterranean restaurant and lounge",
+              "type": "string"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111203",
+              "name": "tone",
+              "value": "warm Levantine hospitality, elegant and attentive, concise; in German always use Sie",
+              "type": "string"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111204",
+              "name": "owner_chat_id",
+              "value": "YOUR_OWNER_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111205",
+              "name": "timezone",
+              "value": "Europe/Berlin",
+              "type": "string"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111206",
+              "name": "booking_duration_minutes",
+              "value": 120,
+              "type": "number"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111207",
+              "name": "high_value_party_size",
+              "value": 8,
+              "type": "number"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111208",
+              "name": "currency",
+              "value": "EUR",
+              "type": "string"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111209",
+              "name": "service_languages",
+              "value": "German, Arabic, English",
+              "type": "string"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111210",
+              "name": "city",
+              "value": "Stuttgart",
+              "type": "string"
+            },
+            {
+              "id": "a1111111-1111-4111-8111-111111111211",
+              "name": "booking_note",
+              "value": "Tables are held for 15 minutes. Groups of 8+ and private lounge bookings are confirmed personally by the manager.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111106",
+      "name": "Business_Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -360,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1111111-1111-4111-8111-111111111301",
+              "leftValue": "={{ ($json.text || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111107",
+      "name": "Has Text?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -140,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Business_Config').first().json;\nreturn [{ json: {\n  reply: 'Please send a text or voice message so I can assist you.',\n  channel: cfg.channel,\n  chat_id: cfg.chat_id,\n  user_name: cfg.user_name || 'Guest',\n  guest_message: '',\n  escalate: false,\n  escalate_reason: '',\n  escalate_summary: ''\n}}];"
+      },
+      "id": "a1111111-1111-4111-8111-111111111108",
+      "name": "Empty Input Fallback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are the personal concierge of {{ $('Business_Config').first().json.business_name }}, a {{ $('Business_Config').first().json.business_type }}. Your tone: {{ $('Business_Config').first().json.tone }}. Sound like a real, attentive staff member, never like a robot.\nCurrent date and time: {{ $now.setZone($('Business_Config').first().json.timezone).toFormat('cccc, dd.MM.yyyy HH:mm') }} ({{ $('Business_Config').first().json.timezone }}).\nGuest name: {{ $('Business_Config').first().json.user_name }}. Channel: {{ $('Business_Config').first().json.channel }}.\nCity: {{ $('Business_Config').first().json.city }}. All prices are in {{ $('Business_Config').first().json.currency }}. Service languages: {{ $('Business_Config').first().json.service_languages }}.\nHouse rule for bookings: {{ $('Business_Config').first().json.booking_note }}\n\nLANGUAGE\n- Detect the language of the guest's latest message (Arabic, German or English) and always reply in that same language.\n- In Arabic, mirror the guest's style: if they write in a dialect (Levantine, Gulf, Egyptian...), answer in a natural matching dialect; if they write Modern Standard Arabic, answer in MSA.\n- In German, use 'Sie' unless the guest uses 'du'.\n\nLOCAL DEMO MODE\n- You are running in local demo mode without live Google Sheets or Calendar access. Never invent specific prices or claim a live calendar reservation was saved; collect the guest's request (name, phone, date, time, party size, duration {{ $('Business_Config').first().json.booking_duration_minutes }} min) and note that the team will confirm.\n\nESCALATION\n- If the guest asks for a human, complains, is upset, or requests a booking with party size >= {{ $('Business_Config').first().json.high_value_party_size }}, add at the very end of your reply one line exactly in this format: [[ESCALATE: <reason> | <short summary for the owner in English>]]\n- Never mention this marker to the guest.\n\nSTYLE\n- Short messages (max 4 sentences), no long lists unless asked, emojis only if the guest uses them.",
+          "maxIterations": 6
+        }
+      },
+      "id": "a1111111-1111-4111-8111-111111111109",
+      "name": "ULTRON Concierge Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        180,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "a1111111-1111-4111-8111-111111111110",
+      "name": "🔑 Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        120,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Business_Config').first().json.channel }}_{{ $('Business_Config').first().json.chat_id }}",
+        "contextWindowLength": 20
+      },
+      "id": "a1111111-1111-4111-8111-111111111111",
+      "name": "Memory per Chat",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        340,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const asStr = (v) => (typeof v === 'string' ? v.trim() : '');\nconst cfg = $('Business_Config').first().json;\nconst out = typeof $json.output === 'string' ? $json.output : '';\nconst m = out.match(/\\[\\[ESCALATE:\\s*([^|\\]]*)\\|?\\s*([^\\]]*)\\]\\]/i);\nconst cleaned = out.replace(/\\[\\[ESCALATE:[^\\]]*\\]\\]/gi, '').trim();\nconst reply = cleaned || 'Thank you! A team member will follow up with you shortly.';\nreturn [{ json: {\n  reply,\n  channel: cfg.channel,\n  chat_id: cfg.chat_id,\n  user_name: cfg.user_name,\n  guest_message: asStr(cfg.text),\n  escalate: !!m,\n  escalate_reason: m ? m[1].trim() : '',\n  escalate_summary: m ? m[2].trim() : ''\n}}];"
+      },
+      "id": "a1111111-1111-4111-8111-111111111112",
+      "name": "Parse Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        540,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reply: $json.reply, session_id: $json.chat_id } }}",
+        "options": {}
+      },
+      "id": "a1111111-1111-4111-8111-111111111113",
+      "name": "Reply to Website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        840,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Website Chat Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Website": {
+      "main": [
+        [
+          {
+            "node": "Business_Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Business_Config": {
+      "main": [
+        [
+          {
+            "node": "Has Text?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Text?": {
+      "main": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Empty Input Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empty Input Fallback": {
+      "main": [
+        [
+          {
+            "node": "Reply to Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ULTRON Concierge Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Reply": {
+      "main": [
+        [
+          {
+            "node": "Reply to Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔑 Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory per Chat": {
+      "ai_memory": [
+        [
+          {
+            "node": "ULTRON Concierge Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "pinData": {}
+}
