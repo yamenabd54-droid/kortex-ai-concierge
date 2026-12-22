@@ -1,9 +1,9 @@
 {
-  "name": "ULTRON_AI_Concierge_Local_Ollama_v1",
+  "name": "KORTEX_AI_Concierge_Local_Ollama_v1",
   "nodes": [
     {
       "parameters": {
-        "content": "## 0 · ULTRON Labs — Local Ollama Demo\nOffline-capable companion workflow for local webhook testing with Ollama (`http://127.0.0.1:11434`).\n\n🔑 Before activating/executing: create one **Ollama** (`ollamaApi`) credential in n8n UI pointing to `http://127.0.0.1:11434` and select it on **🔑 Ollama Chat Model**.",
+        "content": "## 0 · KORTEX Labs — Local Ollama Demo\nOffline-capable companion workflow for local webhook testing with Ollama (`http://127.0.0.1:11434`).\n\n🔑 Before activating/executing: create one **Ollama** (`ollamaApi`) credential in n8n UI pointing to `http://127.0.0.1:11434` and select it on **🔑 Ollama Chat Model**.",
         "height": 220,
         "width": 780,
         "color": 7
@@ -19,7 +19,7 @@
     },
     {
       "parameters": {
-        "content": "## 1 · Website Input + Empty Guard\nPOST JSON `{session_id, message, name}` to `/webhook/ultron-concierge-local`. Empty messages short-circuit via **Empty Input Fallback** so the webhook never hangs.",
+        "content": "## 1 · Website Input + Empty Guard\nPOST JSON `{session_id, message, name}` to `/webhook/kortex-concierge-local`. Empty messages short-circuit via **Empty Input Fallback** so the webhook never hangs.",
         "height": 420,
         "width": 860,
         "color": 3
@@ -52,7 +52,7 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "ultron-concierge-local",
+        "path": "kortex-concierge-local",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -221,7 +221,7 @@
         }
       },
       "id": "a1111111-1111-4111-8111-111111111109",
-      "name": "ULTRON Concierge Agent",
+      "name": "KORTEX Concierge Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
       "position": [
@@ -327,7 +327,7 @@
       "main": [
         [
           {
-            "node": "ULTRON Concierge Agent",
+            "node": "KORTEX Concierge Agent",
             "type": "main",
             "index": 0
           }
@@ -352,7 +352,7 @@
         ]
       ]
     },
-    "ULTRON Concierge Agent": {
+    "KORTEX Concierge Agent": {
       "main": [
         [
           {
@@ -378,7 +378,7 @@
       "ai_languageModel": [
         [
           {
-            "node": "ULTRON Concierge Agent",
+            "node": "KORTEX Concierge Agent",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -389,7 +389,7 @@
       "ai_memory": [
         [
           {
-            "node": "ULTRON Concierge Agent",
+            "node": "KORTEX Concierge Agent",
             "type": "ai_memory",
             "index": 0
           }

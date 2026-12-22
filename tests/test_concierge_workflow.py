@@ -10,9 +10,9 @@ from pathlib import Path
 
 TESTS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TESTS_DIR.parent
-PRO_ROOT_JSON = REPO_ROOT / "ULTRON_AI_Concierge_Pro_v1.json"
-PRO_WORKFLOW_JSON = REPO_ROOT / "workflows" / "ULTRON_AI_Concierge_Pro_v1.json"
-LOCAL_OLLAMA_JSON = REPO_ROOT / "workflows" / "ULTRON_AI_Concierge_Local_Ollama_v1.json"
+PRO_ROOT_JSON = REPO_ROOT / "KORTEX_AI_Concierge_Pro_v1.json"
+PRO_WORKFLOW_JSON = REPO_ROOT / "workflows" / "KORTEX_AI_Concierge_Pro_v1.json"
+LOCAL_OLLAMA_JSON = REPO_ROOT / "workflows" / "KORTEX_AI_Concierge_Local_Ollama_v1.json"
 GEN_SCRIPT = REPO_ROOT / "gen_concierge.py"
 FIXTURES_PATH = TESTS_DIR / "fixtures" / "sample_payloads.json"
 
@@ -133,7 +133,7 @@ class TestJsonAndParity(unittest.TestCase):
         self.assertEqual(
             PRO_WORKFLOW_JSON.read_text(encoding="utf-8"),
             PRO_ROOT_JSON.read_text(encoding="utf-8"),
-            "workflows/ULTRON_AI_Concierge_Pro_v1.json and root ULTRON_AI_Concierge_Pro_v1.json differ",
+            "workflows/KORTEX_AI_Concierge_Pro_v1.json and root KORTEX_AI_Concierge_Pro_v1.json differ",
         )
 
     def test_pro_and_local_graph_integrity(self):
@@ -280,7 +280,7 @@ class TestExpressionsAndEdgeCaseSafety(unittest.TestCase):
         self.assertEqual(use_transcript[0][0]["node"], "Has Text?")
 
         has_text = conns["Has Text?"]["main"]
-        self.assertEqual(has_text[0][0]["node"], "ULTRON Concierge Agent")
+        self.assertEqual(has_text[0][0]["node"], "KORTEX Concierge Agent")
         self.assertEqual(has_text[1][0]["node"], "Empty Input Fallback")
 
         fallback = conns["Empty Input Fallback"]["main"]
@@ -290,7 +290,7 @@ class TestExpressionsAndEdgeCaseSafety(unittest.TestCase):
         local_wf = load_json(LOCAL_OLLAMA_JSON)
         conns = local_wf.get("connections", {})
         has_text = conns["Has Text?"]["main"]
-        self.assertEqual(has_text[0][0]["node"], "ULTRON Concierge Agent")
+        self.assertEqual(has_text[0][0]["node"], "KORTEX Concierge Agent")
         self.assertEqual(has_text[1][0]["node"], "Empty Input Fallback")
         fallback_targets = [t["node"] for t in conns["Empty Input Fallback"]["main"][0]]
         self.assertTrue(
@@ -670,7 +670,7 @@ class TestLiveN8nSync(unittest.TestCase):
         self.assertEqual(
             self._normalize_workflow(live_wf),
             self._normalize_workflow(repo_wf),
-            "Live n8n workflow xWzj3KTN5S6xshoY differs from repo ULTRON_AI_Concierge_Pro_v1.json",
+            "Live n8n workflow xWzj3KTN5S6xshoY differs from repo KORTEX_AI_Concierge_Pro_v1.json",
         )
 
 

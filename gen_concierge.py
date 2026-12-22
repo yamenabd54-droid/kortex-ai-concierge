@@ -8,7 +8,7 @@ _COUNTER = 0
 def nid() -> str:
     global _COUNTER
     _COUNTER += 1
-    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f"ultron-concierge-pro-v1-{_COUNTER}"))
+    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f"kortex-concierge-pro-v1-{_COUNTER}"))
 
 
 nodes = []
@@ -90,8 +90,8 @@ sticky(
     2,
 )
 sticky(
-    "0 · ULTRON Labs",
-    "ULTRON AI Concierge Pro v1 – multilingual (AR/DE/EN) booking & support agent.\nDemo: lab-ultron.netlify.app",
+    "0 · KORTEX Labs",
+    "KORTEX AI Concierge Pro v1 – multilingual (AR/DE/EN) booking & support agent.\nDemo: lab-kortex.netlify.app",
     [-1400, -420],
     900,
     140,
@@ -144,7 +144,7 @@ node(
     [-1340, 140],
     {
         "httpMethod": "POST",
-        "path": "ultron-concierge",
+        "path": "kortex-concierge",
         "responseMode": "responseNode",
         "options": {},
     },
@@ -373,7 +373,7 @@ system = (
 )
 
 node(
-    "ULTRON Concierge Agent",
+    "KORTEX Concierge Agent",
     "@n8n/n8n-nodes-langchain.agent",
     1.7,
     [940, 20],
@@ -647,7 +647,7 @@ node(
     {
         "chatId": "YOUR_ADMIN_CHAT_ID",
         "text": (
-            "=⚠️ n8n error in {{ $json.workflow?.name || 'ULTRON_AI_Concierge_Pro_v1' }}\n"
+            "=⚠️ n8n error in {{ $json.workflow?.name || 'KORTEX_AI_Concierge_Pro_v1' }}\n"
             "Node: {{ $json.execution?.lastNodeExecuted || 'unknown' }}\n"
             "Error: {{ $json.execution?.error?.message || 'Unknown error' }}\n"
             "Execution: {{ $json.execution?.url || ('local execution ' + ($json.execution?.id || 'n/a')) }}"
@@ -671,7 +671,7 @@ links = [
     c("🔑 Gemini Transcribe", "Use Transcript"),
     c("Use Transcript", "Has Text?"),
     c("Empty Input Fallback", "Channel?"),
-    c("ULTRON Concierge Agent", "Parse Reply"),
+    c("KORTEX Concierge Agent", "Parse Reply"),
     c("Parse Reply", "Channel?"),
     c("Parse Reply", "Escalate?"),
     c("Error Trigger", "🔑 Admin Error Alert"),
@@ -692,18 +692,18 @@ for s, d, t, i in links:
 
 add("Is Voice Note?", "🔑 Download Voice", out=0)
 add("Is Voice Note?", "Has Text?", out=1)
-add("Has Text?", "ULTRON Concierge Agent", out=0)
+add("Has Text?", "KORTEX Concierge Agent", out=0)
 add("Has Text?", "Empty Input Fallback", out=1)
 add("Channel?", "🔑 Reply on Telegram", out=0)
 add("Channel?", "Reply to Website", out=1)
 add("Escalate?", "🔑 Owner Alert (Telegram)", out=0)
-add("🔑 Gemini Chat Model", "ULTRON Concierge Agent", "ai_languageModel")
-add("Memory per Chat", "ULTRON Concierge Agent", "ai_memory")
+add("🔑 Gemini Chat Model", "KORTEX Concierge Agent", "ai_languageModel")
+add("Memory per Chat", "KORTEX Concierge Agent", "ai_memory")
 for t in ["knowledge_base", "check_availability", "create_booking", "log_lead"]:
-    add(t, "ULTRON Concierge Agent", "ai_tool")
+    add(t, "KORTEX Concierge Agent", "ai_tool")
 
 wf = {
-    "name": "ULTRON_AI_Concierge_Pro_v1",
+    "name": "KORTEX_AI_Concierge_Pro_v1",
     "nodes": nodes,
     "connections": conn,
     "settings": {
@@ -735,8 +735,8 @@ assert '"credentials"' not in serialized, "Credential bindings must not appear i
 
 base_dir = Path(__file__).resolve().parent
 out_paths = [
-    base_dir / "workflows" / "ULTRON_AI_Concierge_Pro_v1.json",
-    base_dir / "ULTRON_AI_Concierge_Pro_v1.json",
+    base_dir / "workflows" / "KORTEX_AI_Concierge_Pro_v1.json",
+    base_dir / "KORTEX_AI_Concierge_Pro_v1.json",
 ]
 for path in out_paths:
     path.parent.mkdir(parents=True, exist_ok=True)
