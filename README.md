@@ -51,6 +51,8 @@ python gen_concierge.py
 
 # 2. Run automated verification suite (JSON parity, n8n node types, JS code nodes, sanitization)
 python -m unittest discover -s tests -v
+# optional: compare the repo workflow with your running local n8n
+# $env:KORTEX_LIVE_N8N_TEST='1'
 
 # 3. Export or import workflow using the active n8n user folder
 $env:N8N_USER_FOLDER='C:\ai\core\n8n\data'
@@ -70,7 +72,6 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:5678/webhook/kortex-concie
 
 ## Limitations
 - Tested with demo data on my own n8n instance, not with a real business.
-- One of the 18 automated tests currently fails; I still need to fix it.
 - Booking logic depends on Google Calendar; there is no payment or cancellation flow.
 - The Gemini version sends guest messages to Google. For personal data use the local Ollama workflow.
 

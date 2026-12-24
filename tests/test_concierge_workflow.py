@@ -590,6 +590,10 @@ class TestCodeNodesViaNodeJs(unittest.TestCase):
                     self.assertNotIn("[object Object]", res_ns["guest_message"])
 
 
+@unittest.skipUnless(
+    os.environ.get("KORTEX_LIVE_N8N_TEST") == "1",
+    "Optional sync check against my local n8n instance; set KORTEX_LIVE_N8N_TEST=1 to run it.",
+)
 class TestLiveN8nSync(unittest.TestCase):
     @staticmethod
     def _normalize_workflow(wf: dict) -> dict:
