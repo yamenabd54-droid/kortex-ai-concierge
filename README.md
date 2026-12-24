@@ -1,13 +1,14 @@
-﻿# KORTEX AI Concierge Pro
+# KORTEX AI Concierge: Multilingual Booking Agent in n8n (Learning Project)
 
-**Status:** Active (n8n workflow `xWzj3KTN5S6xshoY` synced; local Ollama companion ready)  
-**Author:** Mohamad Yamen Abdullah (KORTEX Labs)
+> **Portfolio / learning project.** Built and tested on my own machine. It is not used in production and has not been reviewed by a security or legal expert.
+
+**Author:** Mohamad Yamen Abdullah, Junior AI Automation Developer (self-taught) · Stuttgart
 
 ## Overview
 Multilingual (**Arabic / German / English**) AI booking and guest concierge agent built on self-hosted **n8n** (`v2.48.5`) and **Google Gemini 2.5 Flash**. Handles Telegram text & voice notes as well as website chat webhooks, answers factual questions from Google Sheets, checks and creates bookings in Google Calendar, logs leads to Google Sheets, and escalates complaints or large-group bookings (`>= 8` guests) to the business owner via Telegram.
 
 ## Workflows & Files
-- **`workflows/KORTEX_AI_Concierge_Pro_v1.json`** (mirrored identically at **`KORTEX_AI_Concierge_Pro_v1.json`**) — Sanitized production workflow using Google Gemini 2.5 Flash (`models/gemini-2.5-flash`), Telegram Bot, Google Sheets, and Google Calendar.
+- **`workflows/KORTEX_AI_Concierge_Pro_v1.json`** (mirrored identically at **`KORTEX_AI_Concierge_Pro_v1.json`**) — Sanitized workflow using Google Gemini 2.5 Flash (`models/gemini-2.5-flash`), Telegram Bot, Google Sheets, and Google Calendar.
 - **`workflows/KORTEX_AI_Concierge_Local_Ollama_v1.json`** — Offline-capable local demo workflow on `POST /webhook/kortex-concierge-local` using Ollama (`@n8n/n8n-nodes-langchain.lmChatOllama`, `model: qwen2.5:7b`).
 - **`gen_concierge.py`** — Reproducible Python workflow generator producing both sanitized `KORTEX_AI_Concierge_Pro_v1.json` copies with graph integrity assertions.
 - **`templates/knowledge_base_sample.csv`** — Sample rows for the Google Sheet `Knowledge` tab (`category,item,description,price_eur,currency,notes`).
@@ -26,8 +27,8 @@ Multilingual (**Arabic / German / English**) AI booking and guest concierge agen
 ## Credential Checklist (n8n UI)
 Never commit credentials, tokens, or personal Telegram chat IDs to git. Configure credentials inside the n8n UI (`http://127.0.0.1:5678`):
 
-### Pro Workflow (`KORTEX_AI_Concierge_Pro_v1` / `xWzj3KTN5S6xshoY`)
-1. **Telegram Bot (`telegramApi`)** — *Already linked in live n8n DB* as `Telegram account` (`lhbB7cRiC6w6Bu7D`) on all 5 Telegram nodes.
+### Pro Workflow (`KORTEX_AI_Concierge_Pro_v1`)
+1. **Telegram Bot (`telegramApi`)**: create it and bind it to the 5 Telegram nodes.
 2. **Google Gemini (PaLM) API (`googlePalmApi`)** — *Required (missing in local DB)*: create with your `GEMINI_API_KEY` and bind to `🔑 Gemini Transcribe` and `🔑 Gemini Chat Model`.
 3. **Google Sheets OAuth2 (`googleSheetsOAuth2Api`)** — *Required (missing in local DB)*: create and bind to `knowledge_base` and `log_lead`.
 4. **Google Calendar OAuth2 (`googleCalendarOAuth2Api`)** — *Required (missing in local DB)*: create and bind to `check_availability` and `create_booking`.
@@ -53,7 +54,7 @@ python -m unittest discover -s tests -v
 
 # 3. Export or import workflow using the active n8n user folder
 $env:N8N_USER_FOLDER='C:\ai\core\n8n\data'
-node "C:\ai\core\n8n\node_modules\n8n\bin\n8n" export:workflow --id=xWzj3KTN5S6xshoY --output=concierge_backup.json
+node "C:\ai\core\n8n\node_modules\n8n\bin\n8n" export:workflow --id=<your-workflow-id> --output=concierge_backup.json
 node "C:\ai\core\n8n\node_modules\n8n\bin\n8n" import:workflow --input=workflows\KORTEX_AI_Concierge_Local_Ollama_v1.json
 ```
 
@@ -66,3 +67,14 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:5678/webhook/kortex-concie
 - `.env`, `*.sqlite`, `out/`, and `.n8n/` are ignored via `.gitignore`.
 - See `.env.example` for environment variable names only.
 - Tracked workflow JSONs use `YOUR_OWNER_TELEGRAM_CHAT_ID` and `YOUR_ADMIN_CHAT_ID` placeholders so the repository is safe for public GitHub hosting.
+
+## Limitations
+- Tested with demo data on my own n8n instance, not with a real business.
+- One of the 18 automated tests currently fails; I still need to fix it.
+- Booking logic depends on Google Calendar; there is no payment or cancellation flow.
+- The Gemini version sends guest messages to Google. For personal data use the local Ollama workflow.
+
+## What I learned
+- Building an AI agent in n8n with tools (Sheets, Calendar) and memory per chat.
+- Handling voice notes, empty input and errors so the bot never leaves a user without a reply.
+- Keeping credentials out of exported workflows (placeholders, generator script, tests).
